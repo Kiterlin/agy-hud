@@ -26,6 +26,7 @@ DEFAULT_DISPLAY: dict[str, Any] = {
     "showTools": True,
     "showAgents": True,
     "showDuration": False,
+    "showCost": True,
     "quotaValueMode": "remaining",  # "remaining" | "used"
     "barStyle": "block",            # "block" | "line" | "dot"
     "contextWarningThreshold": 70,
@@ -55,6 +56,7 @@ PRESETS: dict[str, dict[str, Any]] = {
         "showStatusBadges": True,
         "showTools": True,
         "showAgents": True,
+        "showCost": True,
     },
     "essential": {
         "showModel": True,
@@ -73,6 +75,7 @@ PRESETS: dict[str, dict[str, Any]] = {
         "showStatusBadges": True,
         "showTools": True,
         "showAgents": True,
+        "showCost": False,
     },
     "minimal": {
         "showModel": True,
@@ -91,6 +94,7 @@ PRESETS: dict[str, dict[str, Any]] = {
         "showStatusBadges": True,
         "showTools": False,
         "showAgents": False,
+        "showCost": False,
     },
 }
 
