@@ -160,6 +160,7 @@ python3 ~/.gemini/config/plugins/agy-hud/bin/agy-hud.py --doctor
     "showTools": true,
     "showAgents": true,
     "showDuration": false,
+    "showCost": true,
     "quotaValueMode": "remaining",
     "barStyle": "block",
     "contextWarningThreshold": 70,

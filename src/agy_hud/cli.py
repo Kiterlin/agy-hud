@@ -27,6 +27,7 @@ from agy_hud.config import (
     normalize_language,
     save_config,
 )
+from agy_hud.cost import CostEstimate
 from agy_hud.git_info import GitInfo
 from agy_hud.render import render_hud
 from agy_hud.themes import detect_color_scheme, resolve_theme
@@ -166,6 +167,9 @@ def cmd_configure(args: argparse.Namespace) -> int:
     if args.show_separators is not None:
         cfg["showSeparators"] = args.show_separators
         changed = True
+    if args.show_cost is not None:
+        cfg["display"]["showCost"] = args.show_cost
+        changed = True
 
     if changed:
         save_config(cfg, cfg_path)
@@ -282,6 +286,8 @@ def cmd_preview(args: argparse.Namespace) -> int:
             transcript_summary=_demo_transcript(active=active),
             git_info_override=git_demo,
             use_git_override=True,
+            cost_override=CostEstimate(usd=1.42, estimated=True),
+            use_cost_override=True,
         )
         for ln in lines:
             print(ln)
@@ -305,6 +311,8 @@ def cmd_doctor(_args: argparse.Namespace) -> int:
         transcript_summary=_demo_transcript(active=True),
         git_info_override=GitInfo(branch="main", dirty=True, ahead=1),
         use_git_override=True,
+        cost_override=CostEstimate(usd=1.42, estimated=True),
+        use_cost_override=True,
     )
     elapsed_ms = (time.perf_counter() - t0) * 1000.0
 
@@ -362,6 +370,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--stack-with-default", action="store_true", help="Stack below built-in status line (--install only)")
     p.add_argument("--show-separators", dest="show_separators", action="store_true", default=None, help="Show divider before activity lines")
     p.add_argument("--no-separators", dest="show_separators", action="store_false", help="Hide divider before activity lines")
+    p.add_argument("--show-cost", dest="show_cost", action="store_true", default=None, help="Show estimated session API cost")
+    p.add_argument("--no-cost", dest="show_cost", action="store_false", help="Hide estimated session API cost")
     return p
 
 

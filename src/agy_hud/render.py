@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from agy_hud.config import get_agy_cli_dir
+from agy_hud.cost import CostEstimate, estimate_session_cost, format_cost
 from agy_hud.git_info import GitInfo, format_project_path, get_git_info
 from agy_hud.i18n import t
 from agy_hud.themes import RESET, Theme, resolve_theme
@@ -625,6 +626,7 @@ def _build_header_line(
     alert_badges: list[str],
     vim_badge: str,
     duration_badge: str,
+    cost_badge: str,
     title_raw: str,
     custom_line: str,
     display: dict[str, Any],
@@ -645,9 +647,10 @@ def _build_header_line(
     custom_seg = theme.fg(custom_line, "peach") if custom_line else ""
 
     candidates = [
-        [model_badge, proj_full, state_badge, *alert_badges, vim_badge, duration_badge, _title(24), custom_seg],
-        [model_badge, proj_full, state_badge, *alert_badges, vim_badge, duration_badge, _title(14), custom_seg],
-        [model_badge, proj_full, state_badge, *alert_badges, vim_badge, duration_badge, custom_seg],
+        [model_badge, proj_full, state_badge, *alert_badges, vim_badge, duration_badge, cost_badge, _title(24), custom_seg],
+        [model_badge, proj_full, state_badge, *alert_badges, vim_badge, duration_badge, cost_badge, _title(14), custom_seg],
+        [model_badge, proj_full, state_badge, *alert_badges, vim_badge, duration_badge, cost_badge, custom_seg],
+        [model_badge, proj_compact, state_badge, *alert_badges, vim_badge, cost_badge],
         [model_badge, proj_compact, state_badge, *alert_badges, vim_badge],
         [model_badge, proj_compact, *alert_badges],
         [model_badge, proj_tight, *alert_badges],
@@ -775,6 +778,8 @@ def render_hud(
     transcript_summary: TranscriptSummary | None = None,
     git_info_override: GitInfo | None = None,
     use_git_override: bool = False,
+    cost_override: CostEstimate | None = None,
+    use_cost_override: bool = False,
     now_ts: float | None = None,
 ) -> list[str]:
     """Render the complete status line as a list of ANSI-colored lines."""
@@ -862,6 +867,13 @@ def render_hud(
         if dur_str:
             duration_badge = theme.fg(dur_str, "subtext")
 
+    cost_badge = ""
+    if display.get("showCost", True):
+        cost_est = cost_override if use_cost_override else estimate_session_cost(data)
+        cost_str = format_cost(cost_est)
+        if cost_str:
+            cost_badge = theme.fg(cost_str, "peach")
+
     title_raw = str(data.get("conversation_title") or data.get("session_title") or "").strip()
     custom_line = str(display.get("customLine") or "").strip()
 
@@ -894,6 +906,7 @@ def render_hud(
         ]
         proj = build_project_part(dir_name, git_info, theme, include_ab=bool(display.get("showGitAheadBehind", True)))
         compact_candidates = [
+            [model_badge, ctx_short, proj, *quota_shorts, cost_badge, state_badge, *alert_badges, vim_badge],
             [model_badge, ctx_short, proj, *quota_shorts, state_badge, *alert_badges, vim_badge],
             [model_badge, ctx_short, proj, *quota_primaries, *alert_badges],
             [model_badge, ctx_short, *quota_primaries, *alert_badges],
@@ -915,6 +928,7 @@ def render_hud(
             alert_badges=alert_badges,
             vim_badge=vim_badge,
             duration_badge=duration_badge,
+            cost_badge=cost_badge,
             title_raw=title_raw,
             custom_line=custom_line,
             display=display,
